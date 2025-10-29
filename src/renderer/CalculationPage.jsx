@@ -6,6 +6,7 @@ import {safeAlert} from '../assets/functions/safeAlert';
 import {CheckoutDialog} from '../assets/components/CheckoutDialog';
 import {TransactionList} from '../assets/components/TransactionList';
 import {QuickAddList} from "../assets/components/QuickAddList";
+import {CartList} from "../assets/components/CartList";
 
 function CalculationPage() {
     const [products, setProducts] = useState([]);
@@ -323,10 +324,11 @@ function CalculationPage() {
                 name: item.product_name,
                 price: item.price,
                 quantity: item.quantity,
+                category: item.category,
                 // Optional fields if you want to re-render product info
                 stock: 0,
                 qrcode: "",
-                category: "",
+
             }));
 
             // Restore the cart
@@ -404,58 +406,7 @@ function CalculationPage() {
                             {activeTransaction && <span className="item-count">Transaction #{activeTransaction.id}</span>}
                         </div>
                     )}
-
-                    <div className="cart-items">
-                        {cart.length === 0 ? (
-                            <div className="empty-cart">
-                                <IconContainer url={images["emptyCart"]} size="70px" other={{margin: "0 auto"}}/>
-                                <p>Your cart is empty</p>
-                                <p style={{ fontSize: '0.85rem', marginTop: '8px' }}>
-                                    Scan a QR code, click a product, or add a custom item
-                                </p>
-                            </div>
-                        ) : (
-                            cart.map((item, index) => (
-                                <div key={item.id || index} className="cart-item">
-                                    <div className="cart-item-icon">
-                                        {item.image || '📦'}
-                                    </div>
-                                    <div className="cart-item-details">
-                                        <div className="cart-item-name">
-                                            {item.name}
-                                            {item.isCustom && (
-                                                <span style={{
-                                                    fontSize: '0.75rem',
-                                                    color: '#6b7280',
-                                                    marginLeft: '8px'
-                                                }}>
-                                                    (Custom)
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="cart-item-price">
-                                            ${item.price.toFixed(2)} × {item.quantity} = ${(item.price * item.quantity).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div className="cart-item-controls">
-                                        <input
-                                            type="number"
-                                            className="qty-input"
-                                            value={item.quantity}
-                                            onChange={(e) => updateQuantity(item.id, e.target.value)}
-                                            min="1"
-                                        />
-                                        <button
-                                            className="remove-btn"
-                                            onClick={() => removeFromCart(item.id)}
-                                        >
-                                            ✕
-                                        </button>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
+                    <CartList cart={cart} removeFromCart={removeFromCart} updateQuantity={updateQuantity} />
 
                     {/* Available Products Grid */}
                     {products.length > 0 && (

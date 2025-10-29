@@ -15,7 +15,22 @@ function ProductList() {
         category: '',
         expirationDate: ''
     });
-
+    const categoryImages = {
+        Milk: "dairyProducts",
+        Bread: "bread",
+        Rice: "wheat",
+        Sauces: "sauces",
+        Snacks: "cookie",
+        Drinks: "softDrink",
+        Frozen: "frozen",
+        Cleaning: "cleaning",
+        Personal: "padlock",
+        Pet: "pets",
+        Fruits: "apple",
+        Meat: "meat",
+        Fish: "fish",
+        Default: "box" // fallback image
+    };
     // ✅ Load products from database (through preload)
     useEffect(() => {
         window.api.getProducts().then(setProducts).catch(console.error);
@@ -159,36 +174,7 @@ function ProductList() {
                     {products.map((product) => (
                         <div key={product.id} className="product-card">
                             <div className="product-image">
-                                <IconContainer size="100px" url={
-                                    product.category === 'Milk'
-                                        ? images["dairyProducts"]
-                                        : product.category === 'Bread'
-                                            ? images["bread"]
-                                            : product.category === 'Rice'
-                                                ? images["wheat"]
-                                                : product.category === 'Sauces'
-                                                    ? images["sauces"]
-                                                    : product.category === 'Snacks'
-                                                        ? images["cookie"]
-                                                        : product.category === 'Drinks'
-                                                            ? images["softDrink"]
-                                                            : product.category === 'Frozen'
-                                                                ? images["frozen"]
-                                                                : product.category === 'Cleaning'
-                                                                    ? images["cleaning"]
-                                                                    : product.category === 'Personal'
-                                                                        ? images["padlock"]
-                                                                        : product.category === 'Pet'
-                                                                            ? images["pets"]
-                                                                            : product.category === 'Fruits'
-                                                                                ? images["apple"]
-                                                                                : product.category === 'Meat'
-                                                                                    ? images["meat"]
-                                                                                    : product.category === 'Fish'
-                                                                                        ? images["fish"]
-                                                                                        : images["box"]
-                                } />
-
+                                <IconContainer size="100px" url={images[categoryImages[product.category] || categoryImages.Default]} />
                             </div>
                             <div className="product-body">
                                 <p className="product-name">{product.name}</p>
