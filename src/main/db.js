@@ -42,6 +42,7 @@ db.serialize(() => {
             transaction_id INTEGER NOT NULL,
             product_id INTEGER,
             product_name TEXT NOT NULL,
+            category TEXT,
             price REAL NOT NULL,
             quantity INTEGER NOT NULL,
             subtotal REAL NOT NULL,

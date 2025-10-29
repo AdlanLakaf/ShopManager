@@ -163,12 +163,13 @@ ipcMain.handle('save-transaction', async (event, transaction) => {
                 cart.forEach((item) => {
                     db.run(
                         `INSERT INTO transaction_items 
-                         (transaction_id, product_id, product_name, price, quantity, subtotal)
-                         VALUES (?, ?, ?, ?, ?, ?)`,
+                         (transaction_id, product_id, product_name, category, price, quantity, subtotal)
+                         VALUES (?, ?, ?, ?, ?, ?, ?)`,
                         [
                             transactionId,
                             item.id || null,
                             item.name,
+                            item.category || null,
                             item.price,
                             item.quantity,
                             item.price * item.quantity,
