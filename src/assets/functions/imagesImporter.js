@@ -12,7 +12,7 @@ import shoppingCartImg from '../images/shopping-cart.png';
 import softDrinkImg from '../images/soft-drink.png';
 import storeImg from '../images/store.png';
 import wheatImg from '../images/wheat.png';
-import addImg from '../images/add.png';
+import addImg from '../images/plus.png';
 import editImg from '../images/pencil.png';
 import binImg from '../images/delete.png';
 import breadImg from '../images/bread.png';

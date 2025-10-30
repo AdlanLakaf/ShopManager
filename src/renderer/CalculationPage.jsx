@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './calculationPage.css';
+import "../styles/checkoutDialogStyle.css"
 import {IconContainer} from '../assets/components/IconContainer';
 import images from '../assets/functions/imagesImporter';
 import {safeAlert} from '../assets/functions/safeAlert';
@@ -7,7 +8,7 @@ import {CheckoutDialog} from '../assets/components/CheckoutDialog';
 import {TransactionList} from '../assets/components/TransactionList';
 import {QuickAddList} from "../assets/components/QuickAddList";
 import {CartList} from "../assets/components/CartList";
-
+import {CustomItemModel} from "../assets/components/CustomItemModel"
 function CalculationPage() {
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
@@ -147,27 +148,16 @@ function CalculationPage() {
             setQrInput('');
         }
     };
-
-    const handleQRSubmit = () => {
-        if (qrInput.trim()) {
-            findProductByQR(qrInput.trim());
-        }
-    };
-
     const handleQRKeyDown = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             handleQRSubmit();
         }
     };
-
-    const handleAddClick = () => {
-        setFormData({
-            name: '',
-            price: '',
-            quantity: '1'
-        });
-        setShowModal(true);
+    const handleQRSubmit = () => {
+        if (qrInput.trim()) {
+            findProductByQR(qrInput.trim());
+        }
     };
 
     const handleChange = (e) => {
@@ -176,7 +166,14 @@ function CalculationPage() {
             [e.target.name]: e.target.value
         });
     };
-
+    const handleAddClick = () => {
+        setFormData({
+            name: '',
+            price: '',
+            quantity: '1'
+        });
+        setShowModal(true);
+    };
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -196,6 +193,7 @@ function CalculationPage() {
         setCart(prevCart => [...prevCart, customItem]);
         setShowModal(false);
     };
+
     const handleHold = async () => {
         try {
             const total = calculateTotal();
@@ -231,7 +229,6 @@ function CalculationPage() {
             setActiveTransaction(null);
         }
     };
-
     const handleCheckout = () => {
         if (cart.length === 0) {
             safeAlert('Your cart is empty!');
@@ -271,7 +268,6 @@ function CalculationPage() {
             safeAlert('Transaction failed: ' + error.message);
         }
     };
-
     const handlePrint = async () => {
         try {
             const total = calculateTotal();
@@ -303,6 +299,7 @@ function CalculationPage() {
             safeAlert('Transaction failed: ' + error.message);
         }
     };
+
     const handleContinue = async () => {
         if (!selectedTransaction) {
             safeAlert("No transaction selected.");
@@ -374,8 +371,8 @@ function CalculationPage() {
                             )}
                         </div>
                         <button className="btn btn-custom" onClick={handleAddClick}>
-                            <div style={{display: "flex", alignItems: "center", fontSize: "1.2rem", fontWeight: "bold", gap: "12px"}}>
-                                <IconContainer url={images["add"]} size="30px" />
+                            <div style={{display: "flex", alignItems: "center", fontSize: "1.2rem", fontWeight: "bold",justifyContent: "center", gap: "12px"}}>
+                                <IconContainer url={images["add"]} size="20px" />
                                 <span>Custom Item</span>
                             </div>
                         </button>
@@ -476,78 +473,7 @@ function CalculationPage() {
 
                 {/* Custom Item Modal */}
                 {showModal && (
-                    <div className="modal-overlay" onClick={() => setShowModal(false)}>
-                        <div className="modal" onClick={(e) => e.stopPropagation()}>
-                            <div className="modal-header">
-                                <div style={{display: "flex", alignItems: "center", fontSize: "1.4rem", fontWeight: "bold" ,gap: "12px"}}>
-                                    <IconContainer url={images["add"]} size="30px" />
-                                    <span>Add Custom Item</span>
-                                </div>
-                                <p>Enter item details manually</p>
-                            </div>
-
-                            <form onSubmit={handleSubmit}>
-                                <div className="form-group">
-                                    <label>Product Name *</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        placeholder="Enter product name"
-                                        required
-                                        autoFocus
-                                    />
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Price ($) *</label>
-                                    <input
-                                        type="number"
-                                        name="price"
-                                        value={formData.price}
-                                        onChange={handleChange}
-                                        placeholder="0.00"
-                                        step="0.01"
-                                        min="0"
-                                        required
-                                    />
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Quantity *</label>
-                                    <input
-                                        type="number"
-                                        name="quantity"
-                                        value={formData.quantity}
-                                        onChange={handleChange}
-                                        placeholder="1"
-                                        min="1"
-                                        required
-                                    />
-                                </div>
-
-                                <div className="form-actions">
-                                    <button type="submit" className="btn btn-primary">
-                                        <div style={{display: "flex", alignItems: "center",justifyContent: "center", fontSize: "1.2rem", fontWeight: "bold", gap: "12px" }}>
-                                            <IconContainer url={images["add"]} size="20px" />
-                                            <span>Add to Cart</span>
-                                        </div>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary"
-                                        onClick={() => setShowModal(false)}
-                                    >
-                                        <div style={{display: "flex", alignItems: "center",justifyContent: "center", fontSize: "1.2rem", fontWeight: "bold", gap: "12px" }}>
-                                            <IconContainer url={images["cancel"]} size="20px" />
-                                            <span>Cancel</span>
-                                        </div>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
+                    <CustomItemModel setShowModal={setShowModal} formData={formData} handleChange={handleChange} handleSubmit={handleSubmit} />
                 )}
             </div>
         </>
