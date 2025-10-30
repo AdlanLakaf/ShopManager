@@ -1,7 +1,34 @@
-import {IconContainer} from "./IconContainer";
-import images from "../functions/imagesImporter";
-import React from "react";
-export function CustomItemModel({setShowModal,handleSubmit,handleChange}) {
+import {IconContainer} from "../IconContainer";
+import images from "../../functions/imagesImporter";
+import React  from "react";
+import {safeAlert} from "../../functions/safeAlert";
+export function CustomItemModel({setShowModal, setCart , setFormData, formData}) {
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        if (!formData.name || !formData.price || !formData.quantity) {
+            safeAlert('Please fill in all fields');
+            return;
+        }
+
+        const customItem = {
+            id: `custom_${Date.now()}`,
+            name: formData.name,
+            price: parseFloat(formData.price),
+            quantity: parseInt(formData.quantity),
+            isCustom: true
+        };
+
+        setCart(prevCart => [...prevCart, customItem]);
+        setShowModal(false);
+    };
     return (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal" onClick={(e) => e.stopPropagation()}>

@@ -1,0 +1,35 @@
+import React from "react";
+
+export function QrcodeSection({qrInput, setQrInput , findProductByQR}) {
+    const handleQRKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleQRSubmit();
+        }
+    };
+    const handleQRSubmit = () => {
+        if (qrInput.trim()) {
+            findProductByQR(qrInput.trim());
+        }
+    };
+    return (
+        <>
+            <div className="calc-row total">
+                <span className="calc-label">QR Code Scanner:</span>
+            </div>
+            <div className="settings-input">
+                <input
+                    type="text"
+                    value={qrInput}
+                    onChange={(e) => setQrInput(e.target.value)}
+                    onKeyDown={handleQRKeyDown}
+                    placeholder="Scan or enter QR code"
+                    autoComplete="off"
+                />
+                <button className="btn" onClick={handleQRSubmit}>
+                    Add
+                </button>
+            </div>
+        </>
+    )
+}

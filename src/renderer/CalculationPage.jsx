@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import './calculationPage.css';
-import "../styles/checkoutDialogStyle.css"
+
 import {IconContainer} from '../assets/components/IconContainer';
 import images from '../assets/functions/imagesImporter';
 import {safeAlert} from '../assets/functions/safeAlert';
-import {CheckoutDialog} from '../assets/components/CheckoutDialog';
-import {TransactionList} from '../assets/components/TransactionList';
-import {QuickAddList} from "../assets/components/QuickAddList";
-import {CartList} from "../assets/components/CartList";
-import {CustomItemModel} from "../assets/components/CustomItemModel"
+import {CheckoutDialog} from '../assets/components/calculationPage/CheckoutDialog';
+import {TransactionList} from '../assets/components/calculationPage/TransactionList';
+import {QuickAddList} from "../assets/components/calculationPage/QuickAddList";
+import {CartList} from "../assets/components/calculationPage/CartList";
+import {CustomItemModel} from "../assets/components/calculationPage/CustomItemModel"
+import {PageHeader} from "../assets/components/calculationPage/PageHeader";
+import {SectionTitle} from "../assets/components/calculationPage/SectionTitle";
+import {QrcodeSection} from "../assets/components/calculationPage/QrcodeSection";
 function CalculationPage() {
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
@@ -148,51 +151,6 @@ function CalculationPage() {
             setQrInput('');
         }
     };
-    const handleQRKeyDown = (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleQRSubmit();
-        }
-    };
-    const handleQRSubmit = () => {
-        if (qrInput.trim()) {
-            findProductByQR(qrInput.trim());
-        }
-    };
-
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-    };
-    const handleAddClick = () => {
-        setFormData({
-            name: '',
-            price: '',
-            quantity: '1'
-        });
-        setShowModal(true);
-    };
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        if (!formData.name || !formData.price || !formData.quantity) {
-            safeAlert('Please fill in all fields');
-            return;
-        }
-
-        const customItem = {
-            id: `custom_${Date.now()}`,
-            name: formData.name,
-            price: parseFloat(formData.price),
-            quantity: parseInt(formData.quantity),
-            isCustom: true
-        };
-
-        setCart(prevCart => [...prevCart, customItem]);
-        setShowModal(false);
-    };
 
     const handleHold = async () => {
         try {
@@ -237,68 +195,7 @@ function CalculationPage() {
         setShowCheckout(true);
     };
 
-    const handleAccept = async () => {
-        try {
-            const total = calculateTotal();
-            const isUpdating = !!activeTransaction;
 
-            const result = await window.api.saveTransaction({
-                id: isUpdating ? activeTransaction.id : undefined,
-                cart: cart,
-                total: total,
-                status: 'completed',
-                paymentMethod: 'cash',
-                notes: ''
-            });
-
-            console.log('Transaction saved:', result);
-            safeAlert(isUpdating
-                ? 'Transaction updated successfully!'
-                : 'Order confirmed! Transaction saved.');
-            setCart([]);
-            setActiveTransaction(null);
-
-            // Refresh products and transactions
-            const updatedProducts = await window.api.getProducts();
-            setProducts(updatedProducts);
-            await loadTransactions();
-
-        } catch (error) {
-            console.error('Transaction failed:', error);
-            safeAlert('Transaction failed: ' + error.message);
-        }
-    };
-    const handlePrint = async () => {
-        try {
-            const total = calculateTotal();
-
-            const result = await window.api.saveTransaction({
-                cart: cart,
-                total: total,
-                status: 'completed',
-                paymentMethod: 'cash',
-                notes: ''
-            });
-
-            console.log('Transaction saved:', result);
-            window.print();
-            safeAlert(isUpdating
-                ? 'Transaction updated successfully!'
-                : 'Order confirmed! Transaction saved.');
-            setCart([]);
-            setActiveTransaction(null);
-
-
-            // Refresh products and transactions
-            const updatedProducts = await window.api.getProducts();
-            setProducts(updatedProducts);
-            await loadTransactions();
-
-        } catch (error) {
-            console.error('Transaction failed:', error);
-            safeAlert('Transaction failed: ' + error.message);
-        }
-    };
 
     const handleContinue = async () => {
         if (!selectedTransaction) {
@@ -350,60 +247,17 @@ function CalculationPage() {
     return (
         <>
             <div className="cart-container">
-                <div className="header" style={{margin: "30 auto"}}>
-                    <div style={{display: "flex", alignItems: "center",justifyContent: "center", fontSize: "1.8rem", fontWeight: "bold" , color: "black" , gap: "16px"}}>
-                        <IconContainer url={images["shoppingCart"]} size="70px" />
-                        <span>Shopping Cart Calculator</span>
-                    </div>
-                    <p>Add products and see real-time calculations</p>
-                </div>
+                <PageHeader />
 
                 <div className="products-section">
                     {/* Header with Cart Info and Custom Button */}
-                    <div className="section-title">
-                        <div className="inline">
-                            <div className="inline-flex">
-                                <IconContainer url={images["handCart"]} size="70px" />
-                                <h2>Your Cart</h2>
-                            </div>
-                            {cart.length > 0 && (
-                                <span className="item-count">{cart.length} items</span>
-                            )}
-                        </div>
-                        <button className="btn btn-custom" onClick={handleAddClick}>
-                            <div style={{display: "flex", alignItems: "center", fontSize: "1.2rem", fontWeight: "bold",justifyContent: "center", gap: "12px"}}>
-                                <IconContainer url={images["add"]} size="20px" />
-                                <span>Custom Item</span>
-                            </div>
-                        </button>
-                    </div>
+                    <SectionTitle cart={cart} setFormData={setFormData}  setShowModal={setShowModal} />
 
                     {/* QR Code Input */}
-                    <div className="calc-row total">
-                        <span className="calc-label">QR Code Scanner:</span>
-                    </div>
-                    <div className="settings-input">
-                        <input
-                            type="text"
-                            value={qrInput}
-                            onChange={(e) => setQrInput(e.target.value)}
-                            onKeyDown={handleQRKeyDown}
-                            placeholder="Scan or enter QR code"
-                            autoComplete="off"
-                        />
-                        <button className="btn" onClick={handleQRSubmit}>
-                            Add
-                        </button>
-                    </div>
+                    <QrcodeSection qrInput={qrInput} setQrInput={setQrInput} findProductByQR={findProductByQR} />
 
                     {/* Cart Items List */}
-                    {cart.length > 0 && (
-                        <div className="calc-row total">
-                            <span className="calc-label">Items:</span>
-                            {activeTransaction && <span className="item-count">Transaction #{activeTransaction.id}</span>}
-                        </div>
-                    )}
-                    <CartList cart={cart} removeFromCart={removeFromCart} updateQuantity={updateQuantity} />
+                    <CartList cart={cart} removeFromCart={removeFromCart} updateQuantity={updateQuantity} activeTransaction={activeTransaction}  />
 
                     {/* Available Products Grid */}
                     {products.length > 0 && (
@@ -440,9 +294,13 @@ function CalculationPage() {
                         {showCheckout && (
                             <CheckoutDialog
                                 cart={cart}
+                                setCart={setCart}
+                                activeTransaction={activeTransaction}
+                                setActiveTransaction={setActiveTransaction}
+                                setProducts={setProducts}
+                                loadTransactions={loadTransactions}
+                                calculateTotal={calculateTotal}
                                 onClose={() => setShowCheckout(false)}
-                                onAccept={handleAccept}
-                                onPrint={handlePrint}
                             />
                         )}
 
@@ -473,7 +331,7 @@ function CalculationPage() {
 
                 {/* Custom Item Modal */}
                 {showModal && (
-                    <CustomItemModel setShowModal={setShowModal} formData={formData} handleChange={handleChange} handleSubmit={handleSubmit} />
+                    <CustomItemModel setShowModal={setShowModal} setCart={setCart} setFormData={setFormData}  formData={formData} />
                 )}
             </div>
         </>

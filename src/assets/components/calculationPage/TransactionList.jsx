@@ -1,5 +1,5 @@
 import React,{ useState } from "react";
-import { safeAlert } from "../functions/safeAlert";
+import { safeAlert } from "../../functions/safeAlert";
 import { TransactionDetailsDialog } from "./TransactionDetailsDialog";
 
 export function TransactionList({ transactions, setSelectedTransaction, selectedTransaction ,handleContinue}) {
