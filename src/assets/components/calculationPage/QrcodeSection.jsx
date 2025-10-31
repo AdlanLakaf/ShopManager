@@ -1,4 +1,5 @@
 import React from "react";
+import {SecondaryButton} from "../buttons/SecondaryButton";
 
 export function QrcodeSection({qrInput, setQrInput , findProductByQR}) {
     const handleQRKeyDown = (e) => {
@@ -26,9 +27,7 @@ export function QrcodeSection({qrInput, setQrInput , findProductByQR}) {
                     placeholder="Scan or enter QR code"
                     autoComplete="off"
                 />
-                <button className="btn" onClick={handleQRSubmit}>
-                    Add
-                </button>
+                <SecondaryButton text="Add" buttonProps={{onClick: handleQRSubmit}} />
             </div>
         </>
     )

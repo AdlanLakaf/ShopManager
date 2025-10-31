@@ -1,5 +1,7 @@
 import React from 'react';
 import {safeAlert} from "../../functions/safeAlert";
+import {PrimaryButton} from "../buttons/PrimaryButton";
+import {SecondaryButton} from "../buttons/SecondaryButton";
 
 export function CheckoutDialog({
                                    cart,
@@ -189,52 +191,6 @@ export function CheckoutDialog({
     border-top: 1px solid #e5e7eb;
     background: #f9fafb;
 }
-
-.checkout-btn {
-    flex: 1;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-.checkout-btn-cancel {
-    border: 2px solid #e5e7eb;
-    background: white;
-    color: #6b7280;
-}
-
-.checkout-btn-cancel:hover {
-    background: #f3f4f6;
-    border-color: #d1d5db;
-}
-
-.checkout-btn-print {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-}
-
-.checkout-btn-print:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
-.checkout-btn-accept {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
-}
-
-.checkout-btn-accept:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
-}
-
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -268,11 +224,11 @@ export function CheckoutDialog({
                             <div className="checkout-item-info">
                                 <div className="checkout-item-name">{item.name}</div>
                                 <div className="checkout-item-details">
-                                    ${item.price.toFixed(2)} × {item.quantity}
+                                    {item.price.toFixed(2)} × {item.quantity} DA
                                 </div>
                             </div>
                             <div className="checkout-item-price">
-                                ${(item.price * item.quantity).toFixed(2)}
+                                {(item.price * item.quantity).toFixed(2)} DA
                             </div>
                         </div>))}
 
@@ -280,30 +236,16 @@ export function CheckoutDialog({
                     <div className="checkout-total">
                         <div className="checkout-total-label">Total</div>
                         <div className="checkout-total-amount">
-                            ${total.toFixed(2)}
+                            {total.toFixed(2)} DA
                         </div>
                     </div>
                 </div>
 
                 {/* Actions */}
                 <div className="checkout-actions">
-                    <button className="checkout-btn checkout-btn-cancel" onClick={onClose}>
-                        Cancel
-                    </button>
-
-                    <button
-                        className="checkout-btn checkout-btn-print"
-                        onClick={handlePrint}
-                    >
-                        Accept & Print
-                    </button>
-
-                    <button
-                        className="checkout-btn checkout-btn-accept"
-                        onClick={handleAccept}
-                    >
-                        Accept
-                    </button>
+                    <SecondaryButton text="Cancel" buttonProps={{onClick: onClose}} />
+                    <PrimaryButton text="Accept & Print" color="blue" buttonProps={{onClick: handlePrint}} />
+                    <PrimaryButton text="Accept" buttonProps={{onClick: handleAccept}} />
                 </div>
             </div>
         </>);

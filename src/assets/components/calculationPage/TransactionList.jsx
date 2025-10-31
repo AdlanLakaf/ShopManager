@@ -2,7 +2,7 @@ import React,{ useState } from "react";
 import { safeAlert } from "../../functions/safeAlert";
 import { TransactionDetailsDialog } from "./TransactionDetailsDialog";
 
-export function TransactionList({ transactions, setSelectedTransaction, selectedTransaction ,handleContinue}) {
+export function TransactionList({ transactions, setSelectedTransaction, selectedTransaction ,setActiveTransaction, setCart}) {
     const [showTransactionsDropdown, setShowTransactionsDropdown] = useState(false);
 
     const viewTransactionDetails = async (transactionId) => {
@@ -23,6 +23,45 @@ export function TransactionList({ transactions, setSelectedTransaction, selected
     };
 
     const lastTransaction = transactions[0];
+
+    const handleContinue = async () => {
+        if (!selectedTransaction) {
+            safeAlert("No transaction selected.");
+            return;
+        }
+
+        try {
+            // Fetch full transaction details by ID
+            const fullTransaction = await window.api.getTransactionById(selectedTransaction.id);
+
+            if (!fullTransaction || !fullTransaction.items) {
+                safeAlert("Transaction data not found.");
+                return;
+            }
+
+            // Convert transaction items to cart format
+            const restoredCart = fullTransaction.items.map(item => ({
+                id: item.product_id,
+                name: item.product_name,
+                price: item.price,
+                quantity: item.quantity,
+                category: item.category,
+                // Optional fields if you want to re-render product info
+                stock: 0,
+                qrcode: "",
+
+            }));
+
+            // Restore the cart
+            setCart(restoredCart);
+            setActiveTransaction(fullTransaction);
+            safeAlert(`Loaded Transaction #${fullTransaction.id} into cart.`);
+            setSelectedTransaction(null);
+        } catch (error) {
+            console.error("Failed to load transaction for continue:", error);
+            safeAlert("Failed to load transaction details.");
+        }
+    };
 
     return (
         <>

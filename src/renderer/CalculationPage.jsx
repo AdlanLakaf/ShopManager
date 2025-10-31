@@ -12,6 +12,9 @@ import {CustomItemModel} from "../assets/components/calculationPage/CustomItemMo
 import {PageHeader} from "../assets/components/calculationPage/PageHeader";
 import {SectionTitle} from "../assets/components/calculationPage/SectionTitle";
 import {QrcodeSection} from "../assets/components/calculationPage/QrcodeSection";
+import {TotalSection} from "../assets/components/calculationPage/TotalSection";
+import {PrimaryButton} from "../assets/components/buttons/PrimaryButton";
+import {ActionButtonsSection} from "../assets/components/calculationPage/ActionButtonsSection";
 function CalculationPage() {
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
@@ -38,12 +41,6 @@ function CalculationPage() {
                 });
         }
     }, []);
-
-    // Load transactions on mount
-    useEffect(() => {
-        loadTransactions();
-    }, []);
-
     const loadTransactions = async () => {
         try {
             const txns = await window.api.getTransactions();
@@ -52,6 +49,12 @@ function CalculationPage() {
             console.error('Failed to load transactions:', error);
         }
     };
+    // Load transactions on mount
+    useEffect(() => {
+        loadTransactions();
+    }, []);
+
+
 
     // QR Scanner - listen for keyboard input
     useEffect(() => {
@@ -152,89 +155,6 @@ function CalculationPage() {
         }
     };
 
-    const handleHold = async () => {
-        try {
-            const total = calculateTotal();
-            const isUpdating = !!activeTransaction;
-
-            const result = await window.api.saveTransaction({
-                id: isUpdating ? activeTransaction.id : undefined,
-                cart: cart,
-                total: total,
-                status: 'on_hold',
-                paymentMethod: 'pending',
-                notes: 'Transaction on hold'
-            });
-
-            console.log('Transaction saved on hold:', result);
-            safeAlert(`Transaction ${isUpdating ? "Updated" : "Saved"} on hold!`);
-            setCart([]);
-            await loadTransactions();
-
-        } catch (error) {
-            console.error('Failed to hold transaction:', error);
-            safeAlert('Failed to hold transaction: ' + error.message);
-        }
-    };
-    const clearCart = () => {
-        if (cart.length === 0) {
-            return;
-        }
-
-        if (window.confirm('Clear entire cart?')) {
-            console.log(cart);
-            setCart([]);
-            setActiveTransaction(null);
-        }
-    };
-    const handleCheckout = () => {
-        if (cart.length === 0) {
-            safeAlert('Your cart is empty!');
-            return;
-        }
-        setShowCheckout(true);
-    };
-
-
-
-    const handleContinue = async () => {
-        if (!selectedTransaction) {
-            safeAlert("No transaction selected.");
-            return;
-        }
-
-        try {
-            // Fetch full transaction details by ID
-            const fullTransaction = await window.api.getTransactionById(selectedTransaction.id);
-
-            if (!fullTransaction || !fullTransaction.items) {
-                safeAlert("Transaction data not found.");
-                return;
-            }
-
-            // Convert transaction items to cart format
-            const restoredCart = fullTransaction.items.map(item => ({
-                id: item.product_id,
-                name: item.product_name,
-                price: item.price,
-                quantity: item.quantity,
-                category: item.category,
-                // Optional fields if you want to re-render product info
-                stock: 0,
-                qrcode: "",
-
-            }));
-
-            // Restore the cart
-            setCart(restoredCart);
-            setActiveTransaction(fullTransaction);
-            safeAlert(`Loaded Transaction #${fullTransaction.id} into cart.`);
-            setSelectedTransaction(null);
-        } catch (error) {
-            console.error("Failed to load transaction for continue:", error);
-            safeAlert("Failed to load transaction details.");
-        }
-    };
     const calculateTotal = () => {
         return cart.reduce((sum, item) => {
             const itemTotal = (item.price || 0) * (item.quantity || 0);
@@ -270,63 +190,23 @@ function CalculationPage() {
                             transactions={transactions}
                             selectedTransaction={selectedTransaction}
                             setSelectedTransaction={setSelectedTransaction}
-                            handleContinue={handleContinue}
+                            setCart={setCart}
+                            setActiveTransaction={setActiveTransaction}
                         />
                     )}
 
                     {/* Total and Actions */}
-                    <div className="calc-row total" style={{ marginTop: '30px' }}>
-                        <span className="calc-label">Total:</span>
-                        <span className="calc-value">${total.toFixed(2)}</span>
-                    </div>
-
-                    <div className="action-buttons">
-                        <button
-                            className="btn btn-checkout"
-                            onClick={handleCheckout}
-                            disabled={cart.length === 0}
-                        >
-                            <div style={{display: "flex", alignItems: "center",justifyContent: "center", fontSize: "1.0rem", fontWeight: "bold", gap: "12px"}}>
-                                <IconContainer url={images["card"]} size="25px" />
-                                <span>Checkout</span>
-                            </div>
-                        </button>
-                        {showCheckout && (
-                            <CheckoutDialog
-                                cart={cart}
-                                setCart={setCart}
-                                activeTransaction={activeTransaction}
-                                setActiveTransaction={setActiveTransaction}
-                                setProducts={setProducts}
-                                loadTransactions={loadTransactions}
-                                calculateTotal={calculateTotal}
-                                onClose={() => setShowCheckout(false)}
-                            />
-                        )}
-
-                        <button
-                            className="btn btn-hold"
-                            onClick={handleHold}
-                            disabled={cart.length === 0}
-                        >
-                            <div style={{display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.0rem", fontWeight: "bold", gap: "12px"}}>
-                                <IconContainer url={images["hold"]} size="25px" />
-                                <span>Hold Transaction</span>
-                            </div>
-                        </button>
-
-                        <button
-                            className="btn btn-clear"
-                            onClick={clearCart}
-                            disabled={cart.length === 0}
-                        >
-                            <div style={{display: "flex", alignItems: "center",justifyContent: "center", fontSize: "1.0rem", fontWeight: "bold", gap: "12px" }}>
-                                <IconContainer url={images["bin"]} size="25px" />
-                                <span>Clear</span>
-                            </div>
-                        </button>
-
-                    </div>
+                    <TotalSection total={total} />
+                    <ActionButtonsSection
+                        cart={cart}
+                        setCart={setCart}
+                        setActiveTransaction={setActiveTransaction}
+                        activeTransaction={activeTransaction}
+                        setShowCheckout={setShowCheckout}
+                        showCheckout={showCheckout}
+                        setProducts={setProducts}
+                        loadTransactions={loadTransactions}
+                        calculateTotal={calculateTotal} />
                 </div>
 
                 {/* Custom Item Modal */}

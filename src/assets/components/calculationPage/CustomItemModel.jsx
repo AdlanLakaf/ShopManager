@@ -2,6 +2,8 @@ import {IconContainer} from "../IconContainer";
 import images from "../../functions/imagesImporter";
 import React  from "react";
 import {safeAlert} from "../../functions/safeAlert";
+import {PrimaryButton} from "../buttons/PrimaryButton";
+import {SecondaryButton} from "../buttons/SecondaryButton";
 export function CustomItemModel({setShowModal, setCart , setFormData, formData}) {
 
     const handleChange = (e) => {
@@ -82,17 +84,14 @@ export function CustomItemModel({setShowModal, setCart , setFormData, formData})
                     </div>
 
                     <div className="form-actions">
-                        <button
-                            type="submit"
-                            className="checkout-btn checkout-btn-accept"
-                        >Add to Cart
-                        </button>
-                        <button
-                            type="button"
-                            className="checkout-btn checkout-btn-cancel"
-                            onClick={() => setShowModal(false)}
-                        >Cancel
-                        </button>
+                        <PrimaryButton text="Add to Cart" buttonProps={{ type: "submit" }} />
+                        <SecondaryButton
+                            text="Cancel"
+                            buttonProps={{
+                                onClick: () => setShowModal(false),
+                                type: "button",
+                            }}
+                        />
                     </div>
                 </form>
             </div>
