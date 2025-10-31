@@ -19,7 +19,10 @@ export function CartList({cart, updateQuantity, removeFromCart, activeTransactio
         Fish: "fish",
         Default: "box"
     };
-
+    const handleQuantityChange = (id, value) => {
+        clearTimeout(window.quantityTimer);
+        window.quantityTimer = setTimeout(() => updateQuantity(id, value), 300);
+    };
     return (
         <>
             {cart.length > 0 && (
@@ -58,8 +61,8 @@ export function CartList({cart, updateQuantity, removeFromCart, activeTransactio
                                     )}
                                 </div>
                                 <div className="cart-item-price">
-                                    ${item.price.toFixed(2)} × {item.quantity} =
-                                    ${(item.price * item.quantity).toFixed(2)}
+                                    {item.price.toFixed(2)} × {item.quantity} DA =
+                                    {(item.price * item.quantity).toFixed(2)} DA
                                 </div>
                             </div>
                             <div className="cart-item-controls">
@@ -67,7 +70,7 @@ export function CartList({cart, updateQuantity, removeFromCart, activeTransactio
                                     type="number"
                                     className="qty-input"
                                     value={item.quantity}
-                                    onChange={(e) => updateQuantity(item.id, e.target.value)}
+                                    onChange={(e) => handleQuantityChange(item.id, e.target.value)}
                                     min="1"
                                 />
                                 <button

@@ -9,10 +9,13 @@ export function QrcodeSection({qrInput, setQrInput , findProductByQR}) {
         }
     };
     const handleQRSubmit = () => {
-        if (qrInput.trim()) {
-            findProductByQR(qrInput.trim());
+        const trimmed = qrInput.trim();
+        if (trimmed) {
+            findProductByQR(trimmed);
+            setQrInput(''); // clear after submission
         }
     };
+
     return (
         <>
             <div className="calc-row total">

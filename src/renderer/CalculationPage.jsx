@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useMemo} from 'react';
 import './calculationPage.css';
-import {useCart} from '../assets/context/CartContext';
+import {useCart} from '../assets/hooks/context/CartContext';
 import {safeAlert} from '../assets/functions/safeAlert';
 import {TransactionList} from '../assets/components/calculationPage/TransactionList';
 import {QuickAddList} from "../assets/components/calculationPage/QuickAddList";
@@ -26,17 +26,6 @@ function CalculationPage() {
         quantity: '1'
     });
 
-    // Load products on mount
-    useEffect(() => {
-        if (window.api && window.api.getProducts) {
-            window.api.getProducts()
-                .then(setProducts)
-                .catch(err => {
-                    console.error('Failed to load products:', err);
-                    setProducts([]);
-                });
-        }
-    }, []);
     const loadTransactions = async () => {
         try {
             const txns = await window.api.getTransactions();
@@ -45,37 +34,46 @@ function CalculationPage() {
             console.error('Failed to load transactions:', error);
         }
     };
-    // Load transactions on mount
+    // Load products on mount
     useEffect(() => {
-        loadTransactions();
+        const loadProducts = async () => {
+            try {
+                if (window.api?.getProducts) {
+                    const data = await window.api.getProducts();
+                    setProducts(data);
+                }
+            } catch (err) {
+                console.error('Failed to load products:', err);
+                setProducts([]);
+            }
+        };
+        loadProducts();
     }, []);
+
+
+
+
 
 
 
     // QR Scanner - listen for keyboard input
     useEffect(() => {
         let buffer = '';
-        let timeout = null;
+        let timeoutId;
 
         const handleKeyPress = (e) => {
-            if (showModal || e.target.tagName === 'INPUT') {
-                return;
-            }
+            if (showModal || e.target.tagName === 'INPUT') return;
 
-            clearTimeout(timeout);
-
+            clearTimeout(timeoutId);
             if (e.key === 'Enter') {
-                if (buffer.length > 0) {
-                    console.log('Scanned:', buffer);
+                if (buffer) {
                     findProductByQR(buffer);
                     buffer = '';
                 }
             } else if (e.key.length === 1) {
                 buffer += e.key;
-
-                timeout = setTimeout(() => {
-                    if (buffer.length > 0) {
-                        console.log('Auto-search:', buffer);
+                timeoutId = setTimeout(() => {
+                    if (buffer) {
                         findProductByQR(buffer);
                         buffer = '';
                     }
@@ -84,12 +82,12 @@ function CalculationPage() {
         };
 
         window.addEventListener('keydown', handleKeyPress);
-
         return () => {
             window.removeEventListener('keydown', handleKeyPress);
-            clearTimeout(timeout);
+            clearTimeout(timeoutId);
         };
     }, [products, showModal]);
+
 
     const addToCart = (product) => {
         if (!product || !product.id) {
@@ -134,22 +132,19 @@ function CalculationPage() {
     };
 
     const findProductByQR = (qrCode) => {
-        if (!qrCode || qrCode.trim() === '') {
-            return;
-        }
+        const cleanQR = qrCode?.toString().trim().toLowerCase();
+        if (!cleanQR) return;
 
-        const product = products.find(p =>
-            p.qrcode && p.qrcode.toString() === qrCode.toString()
+        const product = products.find(
+            p => p.qrcode?.toString().trim().toLowerCase() === cleanQR
         );
 
-        if (product) {
-            addToCart(product);
-            setQrInput('');
-        } else {
-            safeAlert(`Product with QR code "${qrCode}" not found`);
-            setQrInput('');
-        }
+        if (product) addToCart(product);
+        else safeAlert(`Product with QR code "${qrCode}" not found`);
+
+        setQrInput('');
     };
+
 
     const calculateTotal = () => {
         return cart.reduce((sum, item) => {
@@ -158,29 +153,30 @@ function CalculationPage() {
         }, 0);
     };
 
-    const total = calculateTotal();
+    const total = useMemo(() => {
+        return cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 0), 0);
+    }, [cart]);
+
 
     return (
         <>
             <div className="cart-container">
+                {/* 🧾 HEADER */}
                 <PageHeader />
 
                 <div className="products-section">
-                    {/* Header with Cart Info and Custom Button */}
+
+                    {/* 🛍️ PRODUCTS & CART */}
                     <SectionTitle cart={cart} setFormData={setFormData}  setShowModal={setShowModal} />
-
-                    {/* QR Code Input */}
                     <QrcodeSection qrInput={qrInput} setQrInput={setQrInput} findProductByQR={findProductByQR} />
-
-                    {/* Cart Items List */}
                     <CartList cart={cart} removeFromCart={removeFromCart} updateQuantity={updateQuantity} activeTransaction={activeTransaction}  />
 
-                    {/* Available Products Grid */}
+                    {/* ⚡ QUICK ADD */}
                     {products.length > 0 && (
                         <QuickAddList addToCart={addToCart} products={products} />
                     )}
 
-                    {/* Recent Transactions Section */}
+                    {/* 💰 TRANSACTIONS */}
                     {transactions.length > 0 && (
                         <TransactionList
                             transactions={transactions}
@@ -191,7 +187,7 @@ function CalculationPage() {
                         />
                     )}
 
-                    {/* Total and Actions */}
+                    {/* 🧮 TOTAL & ACTIONS */}
                     <TotalSection total={total} />
                     <ActionButtonsSection
                         cart={cart}
@@ -205,7 +201,7 @@ function CalculationPage() {
                         calculateTotal={calculateTotal} />
                 </div>
 
-                {/* Custom Item Modal */}
+                {/* ✨ MODAL */}
                 {showModal && (
                     <CustomItemModel setShowModal={setShowModal} setCart={setCart} setFormData={setFormData}  formData={formData} />
                 )}

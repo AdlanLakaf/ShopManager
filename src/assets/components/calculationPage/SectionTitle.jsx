@@ -1,14 +1,10 @@
-import {IconContainer} from "../IconContainer";
-import images from "../../functions/imagesImporter";
 import React from "react";
-
-export function SectionTitle({cart, setFormData, setShowModal}) {
+import { IconContainer } from "../IconContainer";
+import images from "../../functions/imagesImporter";
+import "../../styles/SectionTitle.css";
+export function SectionTitle({ cart = [], setFormData, setShowModal }) {
     const handleAddClick = () => {
-        setFormData({
-            name: '',
-            price: '',
-            quantity: '1'
-        });
+        setFormData({ name: "", price: "", quantity: "1" });
         setShowModal(true);
     };
 
@@ -19,15 +15,19 @@ export function SectionTitle({cart, setFormData, setShowModal}) {
                     <IconContainer url={images["handCart"]} size="70px" />
                     <h2>Your Cart</h2>
                 </div>
+
                 {cart.length > 0 && (
                     <span className="item-count">{cart.length} items</span>
                 )}
             </div>
-            <button className="btn btn-custom" onClick={handleAddClick}>
-                <div style={{display: "flex", alignItems: "center", fontSize: "1.2rem", fontWeight: "bold",justifyContent: "center", gap: "12px"}}>
-                    <IconContainer url={images["add"]} size="20px" />
-                    <span>Custom Item</span>
-                </div>
+
+            <button
+                className="btn btn-custom section-title__button centered"
+                onClick={handleAddClick}
+                aria-label="Add custom item"
+            >
+                <IconContainer url={images.add} size="20px" />
+                <span>Custom Item</span>
             </button>
         </div>
     );
