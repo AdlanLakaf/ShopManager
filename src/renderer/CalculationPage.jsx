@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './calculationPage.css';
-
-import {IconContainer} from '../assets/components/IconContainer';
-import images from '../assets/functions/imagesImporter';
+import {useCart} from '../assets/context/CartContext';
 import {safeAlert} from '../assets/functions/safeAlert';
-import {CheckoutDialog} from '../assets/components/calculationPage/CheckoutDialog';
 import {TransactionList} from '../assets/components/calculationPage/TransactionList';
 import {QuickAddList} from "../assets/components/calculationPage/QuickAddList";
 import {CartList} from "../assets/components/calculationPage/CartList";
@@ -13,11 +10,10 @@ import {PageHeader} from "../assets/components/calculationPage/PageHeader";
 import {SectionTitle} from "../assets/components/calculationPage/SectionTitle";
 import {QrcodeSection} from "../assets/components/calculationPage/QrcodeSection";
 import {TotalSection} from "../assets/components/calculationPage/TotalSection";
-import {PrimaryButton} from "../assets/components/buttons/PrimaryButton";
 import {ActionButtonsSection} from "../assets/components/calculationPage/ActionButtonsSection";
 function CalculationPage() {
     const [products, setProducts] = useState([]);
-    const [cart, setCart] = useState([]);
+    const {cart, setCart} = useCart();
     const [qrInput, setQrInput] = useState('');
     const [showModal, setShowModal] = useState(false);
     const [showCheckout, setShowCheckout] = useState(false);
