@@ -1,6 +1,6 @@
-import React from "react";
+import React, {memo} from "react";
 
-export function QuickAddList({products, addToCart}) {
+export const QuickAddList = memo( ({products, addToCart}) => {
     const lastProducts = products.length > 4 ? products.slice(products.length-4, products.length) : products;
     return (
         <>
@@ -21,4 +21,4 @@ export function QuickAddList({products, addToCart}) {
             </div>
         </>
     )
-}
+});

@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useMemo} from 'react';
+import React, {useState, useEffect, useMemo, useCallback} from 'react';
 import './calculationPage.css';
 import {useCart} from '../assets/hooks/context/CartContext';
 import {safeAlert} from '../assets/functions/safeAlert';
@@ -36,23 +36,19 @@ function CalculationPage() {
     };
     // Load products on mount
     useEffect(() => {
-        const loadProducts = async () => {
-            try {
-                if (window.api?.getProducts) {
-                    const data = await window.api.getProducts();
-                    setProducts(data);
-                }
-            } catch (err) {
-                console.error('Failed to load products:', err);
-                setProducts([]);
-            }
-        };
-        loadProducts();
+        if (window.api && window.api.getProducts) {
+            window.api.getProducts()
+                .then(setProducts)
+                .catch(err => {
+                    console.error('Failed to load products:', err);
+                    setProducts([]);
+                });
+        }
     }, []);
-
-
-
-
+    // Load transactions on mount
+    useEffect(() => {
+        loadTransactions();
+    }, []);
 
 
 
@@ -89,15 +85,13 @@ function CalculationPage() {
     }, [products, showModal]);
 
 
-    const addToCart = (product) => {
+    const addToCart = useCallback((product) => {
         if (!product || !product.id) {
             console.error('Invalid product:', product);
             return;
         }
-
         setCart(prevCart => {
             const existingItem = prevCart.find(item => item.id === product.id);
-
             if (existingItem) {
                 return prevCart.map(item =>
                     item.id === product.id
@@ -108,7 +102,7 @@ function CalculationPage() {
                 return [...prevCart, { ...product, quantity: 1 }];
             }
         });
-    };
+    }, []);
 
     const removeFromCart = (id) => {
         setCart(prevCart => prevCart.filter(item => item.id !== id));
