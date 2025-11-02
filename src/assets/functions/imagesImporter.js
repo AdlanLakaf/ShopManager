@@ -14,7 +14,7 @@ import storeImg from '../images/store.png';
 import wheatImg from '../images/wheat.png';
 import addImg from '../images/plus.png';
 import editImg from '../images/pencil.png';
-import binImg from '../images/delete.png';
+import binImg from '../images/bin.png';
 import breadImg from '../images/bread.png';
 import meatImg from '../images/meat.png';
 import cancelImg from '../images/remove.png';
@@ -22,7 +22,7 @@ import emptyCartImg from '../images/shopping-cart-empty.png';
 import handCartImg from '../images/online-shopping.png';
 import cardImg from '../images/credit.png';
 import holdImg from '../images/sign.png';
-
+import searchImg from '../images/search.png';
 
 const images = {
     apple: appleImg,
@@ -49,6 +49,7 @@ const images = {
     emptyCart: emptyCartImg,
     card: cardImg,
     hold: holdImg,
+    search: searchImg,
 };
 
 export default images;
