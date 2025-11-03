@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { IconContainer } from '../IconContainer';
 
-export function CustomCategorySelect({ value, onChange, categories, images}) {
+export function CustomCategorySelect({ value, onChange, categories, images, categoryImages}) {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -35,7 +35,7 @@ export function CustomCategorySelect({ value, onChange, categories, images}) {
             >
                 {value ? (
                     <>
-                        <IconContainer url={images[value]} size="20px" />
+                        <IconContainer url={images[categoryImages[value]]} size="20px" />
                         <span>{value}</span>
                     </>
                 ) : (
@@ -94,7 +94,8 @@ export function CustomCategorySelect({ value, onChange, categories, images}) {
                             onMouseEnter={(e) => e.currentTarget.style.background = '#f1f5f9'}
                             onMouseLeave={(e) => e.currentTarget.style.background = 'white'}
                         >
-                            <IconContainer url={images[cat]} size="20px" />
+                            <IconContainer url={images[categoryImages[cat]]} size="20px" />
+
                             <span>{cat}</span>
                         </div>
                     ))}

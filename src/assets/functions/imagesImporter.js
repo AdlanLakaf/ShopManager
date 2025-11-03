@@ -23,6 +23,8 @@ import handCartImg from '../images/online-shopping.png';
 import cardImg from '../images/credit.png';
 import holdImg from '../images/sign.png';
 import searchImg from '../images/search.png';
+import cubeImg from '../images/cube.png';
+import calculatorImg from '../images/calculator.png';
 
 const images = {
     apple: appleImg,
@@ -50,6 +52,8 @@ const images = {
     card: cardImg,
     hold: holdImg,
     search: searchImg,
+    cube: cubeImg,
+    calculator: calculatorImg
 };
 
 export default images;

@@ -1,5 +1,8 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { IconContainer } from '../IconContainer';
+import {SecondaryButton} from "../buttons/SecondaryButton";
+import {PrimaryButton} from "../buttons/PrimaryButton";
+import {CustomCategorySelect} from "./CustomCategorySelect";
 
 const CATEGORIES = [
     { value: 'Milk', label: 'Milk & Eggs' },
@@ -22,9 +25,13 @@ export function ProductModal({
                                  onClose,
                                  onSubmit,
                                  formData,
+                                 setFormData,
                                  onChange,
                                  isEditing,
-                                 images
+                                 images,
+                                 CATEGORY_IMAGES,
+
+                                 categories,
                              }) {
     if (!isOpen) return null;
 
@@ -73,19 +80,13 @@ export function ProductModal({
 
                     <div className="form-group">
                         <label>Category *</label>
-                        <select
-                            name="category"
+                        <CustomCategorySelect
                             value={formData.category}
-                            onChange={onChange}
-                            required
-                        >
-                            <option value="">Select a category</option>
-                            {CATEGORIES.map(cat => (
-                                <option key={cat.value} value={cat.value}>
-                                    {cat.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                            categories={categories}
+                            images={images}
+                            categoryImages={CATEGORY_IMAGES}
+                        />
                     </div>
 
                     <FormField
@@ -121,29 +122,8 @@ export function ProductModal({
                     />
 
                     <div className="form-actions">
-                        <button type="submit" className="btn btn-primary">
-                            {isEditing ? (
-                                <h3>
-                                    <IconContainer url={images["edit"]} size="30px" other={{ margin: "0 auto" }} />
-                                    {' '}Edit
-                                </h3>
-                            ) : (
-                                <h3>
-                                    <IconContainer url={images["add"]} size="30px" other={{ margin: "0 auto" }} />
-                                    {' '}Add
-                                </h3>
-                            )}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={onClose}
-                        >
-                            <h3>
-                                <IconContainer url={images["cancel"]} size="30px" other={{ margin: "0 auto" }} />
-                                {' '}Cancel
-                            </h3>
-                        </button>
+                        <PrimaryButton text={isEditing? "Edit" : "Add" } buttonProps={{ type: "submit" }} />
+                        <SecondaryButton text="Cancel" buttonProps={{ onClick: onClose }} />
                     </div>
                 </form>
             </div>
