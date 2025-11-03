@@ -13,12 +13,12 @@
   },
   "build": {
     "appId": "com.myapp.electron",
-    "productName": "MyElectronApp",
+    "productName": "ShopManager",
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "build/icon.ico"
+      "icon": "src/assets/images/shop-owner.ico"
     },
     "files": [
       "dist/**/*",
