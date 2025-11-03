@@ -7,6 +7,7 @@ import { SearchFilterSection } from './stockPage/SearchFilterSection';
 import { AddProductButton } from './stockPage/AddProductButton';
 import { ProductModal } from './stockPage/ProductModal';
 import { EmptyState } from './stockPage/EmptyState';
+import {ConfirmDialog} from "./stockPage/ConfirmDialog";
 
 const CATEGORY_IMAGES = {
     Milk: "dairyProducts",
@@ -47,7 +48,8 @@ function ProductList() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
     const [priceRange, setPriceRange] = useState({ min: '', max: '' });
-
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
     // Load products on mount
     useEffect(() => {
         loadProducts();
@@ -145,12 +147,18 @@ function ProductList() {
         setShowModal(true);
     }, []);
 
-    const handleDeleteClick = useCallback(async (id) => {
-        if (window.confirm('Are you sure you want to delete this product?')) {
-            await window.api.deleteProduct(id);
-            await loadProducts();
-        }
-    }, []);
+    const handleDeleteClick = (id) => {
+        setSelectedId(id);
+        setConfirmOpen(true);
+    };
+
+    const handleConfirm = useCallback(async () => {
+        if (!selectedId) return;
+        await window.api.deleteProduct(selectedId);
+        await loadProducts();
+        setConfirmOpen(false);
+        setSelectedId(null);
+    }, [selectedId]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -226,6 +234,13 @@ function ProductList() {
                                 onDelete={handleDeleteClick}
                             />
                         ))}
+                        <ConfirmDialog
+                            isOpen={confirmOpen}
+                            title="Delete Product"
+                            message="Are you sure you want to delete this product?"
+                            onConfirm={handleConfirm}
+                            onCancel={() => setConfirmOpen(false)}
+                        />
                     </div>
                 )}
 
