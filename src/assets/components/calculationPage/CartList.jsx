@@ -69,6 +69,7 @@ export function CartList({cart, updateQuantity, removeFromCart, activeTransactio
                                 <input
                                     type="number"
                                     className="qty-input"
+                                    onWheel={(e) => e.target.blur()}
                                     value={item.quantity}
                                     onChange={(e) => handleQuantityChange(item.id, e.target.value)}
                                     min="1"

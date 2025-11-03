@@ -78,6 +78,7 @@ export function SearchFilterSection({
                         <input
                             type="number"
                             value={priceRange.min}
+                            onWheel={(e) => e.target.blur()}
                             onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
                             placeholder="Min"
                             style={{ ...inputStyle, flex: 1 }}
@@ -87,6 +88,7 @@ export function SearchFilterSection({
                         <input
                             type="number"
                             value={priceRange.max}
+                            onWheel={(e) => e.target.blur()}
                             onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
                             placeholder="Max"
                             style={{ ...inputStyle, flex: 1 }}

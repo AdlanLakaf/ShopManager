@@ -229,11 +229,6 @@ body {
     border: 2px solid #e2e8f0;
 }
 
-.product-stock::before {
-    content: '📦 ';
-    margin-left: 4px;
-}
-
 .product-category {
     display: inline-block;
     background: #3b82f6;

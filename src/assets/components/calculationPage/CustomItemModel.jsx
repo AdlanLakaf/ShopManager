@@ -61,6 +61,7 @@ export function CustomItemModel({setShowModal, setCart , setFormData, formData})
                         <input
                             type="number"
                             name="price"
+                            onWheel={(e) => e.target.blur()}
                             value={formData.price}
                             onChange={handleChange}
                             placeholder="0.00"
@@ -75,6 +76,7 @@ export function CustomItemModel({setShowModal, setCart , setFormData, formData})
                         <input
                             type="number"
                             name="quantity"
+                            onWheel={(e) => e.target.blur()}
                             value={formData.quantity}
                             onChange={handleChange}
                             placeholder="1"

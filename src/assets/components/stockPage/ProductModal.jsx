@@ -105,6 +105,7 @@ export function ProductModal({
                         label="Stock Quantity *"
                         name="stock"
                         type="number"
+
                         value={formData.stock}
                         onChange={onChange}
                         placeholder="0"
@@ -144,6 +145,7 @@ function FormField({ label, name, type, value, onChange, placeholder, required, 
                 required={required}
                 step={step}
                 min={min}
+                {...(type === 'number' ? { onWheel: (e) => e.target.blur() } : {})}
             />
         </div>
     );
