@@ -15,7 +15,7 @@ export const QuickAddList = memo( ({products, addToCart}) => {
                         onClick={() => addToCart(product)}
                     >
                         <div className="product-name">{product.name}</div>
-                        <div className="product-price">${product.price.toFixed(2)}</div>
+                        <div className="product-price">{product.price.toFixed(2)}</div>
                     </div>
                 ))}
             </div>

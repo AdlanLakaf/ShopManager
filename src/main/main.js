@@ -29,7 +29,7 @@ function createWindow() {
         const url = 'http://localhost:8080';
         console.log('Loading URL:', url);
         mainWindow.loadURL(url);
-        mainWindow.webContents.openDevTools();
+        //mainWindow.webContents.openDevTools();
     } else {
         const filePath = path.join(__dirname, '../../dist/renderer/index.html');
         console.log('Loading file:', filePath);
@@ -39,7 +39,7 @@ function createWindow() {
     mainWindow.on('closed', () => {
         mainWindow = null;
     });
-    mainWindow.webContents.openDevTools();
+    //mainWindow.webContents.openDevTools();
 }
 
 // ========== PRODUCT IPC HANDLERS ==========
