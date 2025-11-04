@@ -1,5 +1,6 @@
 {
   "name": "shop3_manager",
+  "productName": "ShopManager",
   "version": "1.0.0",
   "main": "src/main/main.js",
   "scripts": {
@@ -13,7 +14,7 @@
   },
   "build": {
     "appId": "com.myapp.electron",
-    "productName": "ShopManager",
+    "productName": "Shop Manager",
     "win": {
       "target": [
         "nsis"
