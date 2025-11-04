@@ -1,5 +1,5 @@
 import React from "react";
-import "../../styles/ConfirmDialog.css"
+import "../styles/ConfirmDialog.css"
 export function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel }) {
     if (!isOpen) return null;
 

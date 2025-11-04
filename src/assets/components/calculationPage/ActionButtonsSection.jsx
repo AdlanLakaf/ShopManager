@@ -3,8 +3,9 @@ import images from "../../functions/imagesImporter";
 import {CheckoutDialog} from "./CheckoutDialog";
 import React from "react";
 import {safeAlert} from "../../functions/safeAlert";
+import {ConfirmDialog} from "../ConfirmDialog";
 
-export function ActionButtonsSection({cart ,setCart ,activeTransaction ,setActiveTransaction ,showCheckout, setShowCheckout,setProducts, loadTransactions, calculateTotal}) {
+export function ActionButtonsSection({cart ,setCart ,activeTransaction ,setActiveTransaction ,showCheckout, setShowCheckout,setProducts, loadTransactions, calculateTotal, isOpen ,setIsOpen}) {
 
     const handleHold = async () => {
         try {
@@ -30,16 +31,19 @@ export function ActionButtonsSection({cart ,setCart ,activeTransaction ,setActiv
             safeAlert('Failed to hold transaction: ' + error.message);
         }
     };
-    const clearCart = () => {
+    const onConfirmClear = () => {
         if (cart.length === 0) {
             return;
         }
-
-        if (window.confirm('Clear entire cart?')) {
-            console.log(cart);
-            setCart([]);
-            setActiveTransaction(null);
-        }
+        setCart([]);
+        setActiveTransaction(null);
+        setIsOpen(false);
+    }
+    const onCancelClear = () => {
+        setIsOpen(false);
+    }
+    const clearCart = () => {
+        setIsOpen(true);
     };
     const handleCheckout = () => {
         if (cart.length === 0) {
@@ -73,7 +77,11 @@ export function ActionButtonsSection({cart ,setCart ,activeTransaction ,setActiv
             )}
             <PrimaryButton text="Hold Transaction" image={images["hold"]} color="orange" buttonProps={{onClick: handleHold, disabled: cart.length === 0}} />
             <PrimaryButton text="Clear" image={images["bin"]} color="red" buttonProps={{onClick: clearCart, disabled: cart.length === 0}} />
-
+            <ConfirmDialog onConfirm={onConfirmClear}
+                           onCancel={onCancelClear}
+                           message="Are you sure you want to clear the entire cart?"
+                           isOpen={isOpen}
+                           title="Clear Cart" />
         </div>
     );
 }

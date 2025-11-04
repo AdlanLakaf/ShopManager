@@ -7,7 +7,7 @@ import { SearchFilterSection } from './stockPage/SearchFilterSection';
 import { AddProductButton } from './stockPage/AddProductButton';
 import { ProductModal } from './stockPage/ProductModal';
 import { EmptyState } from './stockPage/EmptyState';
-import {ConfirmDialog} from "./stockPage/ConfirmDialog";
+import {ConfirmDialog} from "./ConfirmDialog";
 
 const CATEGORY_IMAGES = {
     Milk: "dairyProducts",

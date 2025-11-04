@@ -20,6 +20,7 @@ function CalculationPage() {
     const [transactions, setTransactions] = useState([]);
     const [activeTransaction, setActiveTransaction] = useState(null);
     const [selectedTransaction, setSelectedTransaction] = useState(null);
+    const [deleteDialog, setDeleteDialog] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         price: '',
@@ -192,7 +193,10 @@ function CalculationPage() {
                         showCheckout={showCheckout}
                         setProducts={setProducts}
                         loadTransactions={loadTransactions}
-                        calculateTotal={calculateTotal} />
+                        calculateTotal={calculateTotal}
+                        isOpen={deleteDialog}
+                        setIsOpen={setDeleteDialog}
+                    />
                 </div>
 
                 {/* ✨ MODAL */}
